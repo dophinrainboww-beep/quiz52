@@ -123,6 +123,7 @@
     </div>
     <div class="hist hidden" id="histResult"></div>
     <div class="review" id="review"></div>
+    <p class="breakdown center" id="finalBreakdown2"></p>
   </div>
 </div>
 
@@ -143,8 +144,9 @@ function renderHistory(){
   const html = h.length ? ("<h3>Lịch sử làm bài — bạn đã làm " + h.length + " lần</h3>" + h.slice().reverse().slice(0,10).map((e, ri) => {
     const n = h.length - ri;
     return "<div class='hrow'><span>Lần " + n + " · " + fmtTime(e.t) + " · " + (e.mode === 'exam' ? "Thi thử" : "Luyện tập") + "</span><span><span style='color:#1d9d55;font-weight:600;'>Đúng " + e.right + "</span> · <span style='color:#d63b3b;font-weight:600;'>Sai " + (e.wrong + (e.blank||0)) + "</span> / " + e.total + " câu</span></div>";
-  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "";
-  ["histStart","histResult"].forEach(id => { const el = document.getElementById(id); if(el){ el.innerHTML = html; el.classList.toggle('hidden', !h.length); } });
+  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "<h3>Lịch sử làm bài</h3><p style='font-size:14px;color:#5a6b80;'>Bạn chưa làm lần nào. Làm xong một lượt rồi nộp bài, kết quả đúng/sai của từng lần sẽ hiện ở đây.</p>";
+  const hs = document.getElementById('histStart'); if(hs){ hs.innerHTML = html; hs.classList.remove('hidden'); }
+  const hr = document.getElementById('histResult'); if(hr){ hr.innerHTML = h.length ? html : ""; hr.classList.toggle('hidden', !h.length); }
 }
 function clearHist(){ if(confirm("Xóa toàn bộ lịch sử làm bài trên máy này?")){ localStorage.removeItem(HKEY); renderHistory(); } }
 function goHome(){
@@ -169,7 +171,7 @@ function startQuiz(subset){
   document.getElementById('screen-start').classList.add('hidden');
   document.getElementById('screen-result').classList.add('hidden');
   document.getElementById('screen-quiz').classList.remove('hidden');
-  document.getElementById('btnSubmit').classList.toggle('hidden', mode !== 'exam');
+  document.getElementById('btnSubmit').classList.remove('hidden');
   startAt = Date.now();
   clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
   render();
@@ -264,7 +266,9 @@ function finish(){
   document.getElementById('finalScore').textContent = right + "/" + order.length;
   let answeredWrong = 0, blank = 0;
   order.forEach((it, i) => { if(picked[i] === undefined) blank++; else if(it.options[picked[i]].text !== it.answerText) answeredWrong++; });
-  document.getElementById('finalBreakdown').innerHTML = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  const bd = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  document.getElementById('finalBreakdown').innerHTML = bd;
+  document.getElementById('finalBreakdown2').innerHTML = bd;
   if(order.length === DATA.length) saveHist({ t: Date.now(), mode: mode, total: order.length, right: right, wrong: answeredWrong, blank: blank });
   renderHistory();
   const pct = Math.round(right / order.length * 100);
