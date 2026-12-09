@@ -163,7 +163,7 @@ function startQuiz(subset){
   let qs = subset ? subset.slice() : DATA.slice();
   if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
   order = qs.map(q => {
-    let opts = LETTERS.map(L => ({letter: L, text: q.options[L]}));
+    let opts = LETTERS.filter(L => q.options[L] !== undefined && q.options[L] !== null && String(q.options[L]).trim() !== "").map(L => ({letter: L, text: q.options[L]}));
     if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
     return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
   });
