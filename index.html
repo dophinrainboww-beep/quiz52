@@ -317,7 +317,7 @@ renderHistory();
 <script>
 (function(){
 var API="https://quiz-gate.quizgate-nam.workers.dev";
-var QUIZ="quiz52";
+var SUBJECT="xhhld";var QUIZ="quiz52";
 function ls(k,v){if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}
 var deviceId=ls("qg_device");
 if(!deviceId){deviceId="d"+Math.random().toString(36).slice(2)+Date.now().toString(36);ls("qg_device",deviceId);}
@@ -332,11 +332,11 @@ function post(path,data){
   return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})
     .then(function(r){return r.json().then(function(j){return{status:r.status,body:j};});});
 }
-var session=ls("qg_session");
+var session=ls("qg_session_"+SUBJECT);
 if(session){
-  post("/validate",{session:session,deviceId:deviceId}).then(function(res){
+  post("/validate",{session:session,subject:SUBJECT,deviceId:deviceId}).then(function(res){
     if(res.body.ok){openQuiz(res.body.name);}
-    else{localStorage.removeItem("qg_session");show("Phiên đã hết hạn hoặc bị khóa, vui lòng đăng ký lại.","err");}
+    else{localStorage.removeItem("qg_session_"+SUBJECT);show("Phiên đã hết hạn hoặc bị khóa, vui lòng đăng ký lại.","err");}
   }).catch(function(){show("Không kết nối được hệ thống xác nhận, kiểm tra mạng rồi tải lại trang.","err");});
 }
 var nameInput=document.getElementById("qg-name");
@@ -346,7 +346,7 @@ document.getElementById("qg-register").onclick=function(){
   if(!name){show("Bạn nhập họ tên trước nhé.","err");return;}
   ls("qg_name",name);
   show("Đang gửi đăng ký...");
-  post("/register",{name:name,phone:document.getElementById("qg-phone").value.trim(),quiz:QUIZ,deviceId:deviceId})
+  post("/register",{name:name,phone:document.getElementById("qg-phone").value.trim(),quiz:QUIZ,subject:SUBJECT,deviceId:deviceId})
   .then(function(res){
     if(res.body.status==="pending")show("Đã ghi nhận đăng ký của "+name+". Vui lòng chờ người bán xác nhận, sau đó bấm \"Tôi đã có mã kích hoạt\" để nhập mã.","ok");
     else if(res.body.status==="approved")show("Bạn đã được xác nhận. Bấm \"Tôi đã có mã kích hoạt\" để nhập mã người bán gửi.","ok");
@@ -368,8 +368,8 @@ document.getElementById("qg-activate").onclick=function(){
   if(!name||!code){show("Nhập đủ họ tên và mã kích hoạt nhé.","err");return;}
   ls("qg_name",name);
   show("Đang kích hoạt...");
-  post("/activate",{name:name,code:code,deviceId:deviceId}).then(function(res){
-    if(res.body.ok){ls("qg_session",res.body.session);openQuiz(res.body.name);}
+  post("/activate",{name:name,code:code,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){ls("qg_session_"+SUBJECT,res.body.session);openQuiz(res.body.name);}
     else show(res.body.error||"Kích hoạt không thành công.","err");
   }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
 };
